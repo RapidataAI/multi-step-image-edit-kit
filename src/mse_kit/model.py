@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import gcd
 from typing import Protocol, runtime_checkable
 
@@ -22,12 +22,18 @@ class EditRequest:
     seed: int
     photo_size: tuple[int, int]
     input_size: tuple[int, int]
+    # Your `--setting` / `[settings]` values, with $aspect_ratio, $width and $height filled in.
+    settings: dict[str, str] = field(default_factory=dict)
 
     @property
     def aspect_ratio(self) -> str:
         """The photo's shape as `3:2`, `2:3` or `1:1`, for models that take an aspect ratio."""
-        divisor = gcd(*self.photo_size)
-        return f"{self.photo_size[0] // divisor}:{self.photo_size[1] // divisor}"
+        return aspect_ratio(self.photo_size)
+
+
+def aspect_ratio(size: tuple[int, int]) -> str:
+    divisor = gcd(*size)
+    return f"{size[0] // divisor}:{size[1] // divisor}"
 
 
 class Refused(Exception):

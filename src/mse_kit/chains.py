@@ -13,9 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from mse_kit.adapters import fill
 from mse_kit.crop import face_crop
 from mse_kit.images import EXTENSIONS, content_type, size_of
-from mse_kit.model import EditModel, EditRequest, Refused, edit_seed
+from mse_kit.model import EditModel, EditRequest, Refused, aspect_ratio, edit_seed
 from mse_kit.photos import Photo
 
 MAX_TRIES = 3
@@ -85,6 +86,7 @@ def make_chain(
     check: Check | None,
     folder: Path,
     log: Callable[[str], None] = print,
+    settings: dict[str, str] | None = None,
 ) -> Chain:
     """The photo's chain, finished or stopped, with its face crop once finished."""
     chain = open_chain(folder, photo, model_name, check is not None)
@@ -96,7 +98,7 @@ def make_chain(
     for number, instruction in enumerate(photo.steps, start=1):
         step = _step(chain, number, instruction)
         if step["acceptedTry"] is None:
-            kept = _edit_step(chain, step, before, model, model_name, check, photo, photo_size, photo_sha, log)
+            kept = _edit_step(chain, step, before, model, model_name, check, photo, photo_size, photo_sha, log, settings or {})
             if kept is None:
                 chain.record["status"] = "stopped"
                 chain.record["stoppedAtStep"] = number
@@ -134,11 +136,13 @@ def _edit_step(
     photo_size: tuple[int, int],
     photo_sha: str,
     log: Callable[[str], None],
+    settings: dict[str, str],
 ) -> dict | None:
     """The accepted try, or None when all three are used up."""
     for number in range(1, MAX_TRIES + 1):
         tried = next((t for t in step["tries"] if t["try"] == number), None)
         if tried is None:
+            input_size = size_of(before[0])
             request = EditRequest(
                 image=before[0],
                 content_type=before[1],
@@ -148,7 +152,8 @@ def _edit_step(
                 try_number=number,
                 seed=edit_seed(model_name, photo_sha, step["step"], number),
                 photo_size=photo_size,
-                input_size=size_of(before[0]),
+                input_size=input_size,
+                settings=fill(settings, aspect_ratio(photo_size), input_size),
             )
             tried = _try(chain, step, request, model)
         if tried["image"] is None:

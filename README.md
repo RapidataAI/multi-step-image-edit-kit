@@ -37,36 +37,45 @@ The fork takes a few minutes; its id is saved in `.mse.json` and every later com
 
 ## Generate
 
-Point `--model` at your model and name the configuration:
+Describe the configuration in a small TOML file: its name, your model, and the settings (the parameters) sent to your model with every request.
 
-```bash
-# a model on fal.ai (FAL_KEY)
-mse generate --model fal:your-org/your-model/edit --name "Your Model, high quality" --setting quality=high
+```toml
+# guidance-5.toml
+name = "Acme Edit, guidance 5"        # one name per configuration you try
+model = "acme.py:AcmeModel"           # or fal:<endpoint>, openai:<model>, https://your-api/edit
+edit_check = false                    # optional, see below
 
-# an OpenAI-style image edit API (OPENAI_API_KEY; --setting base_url=… for another host)
-mse generate --model openai:your-model --name "Your Model, high quality" --setting quality=high
-
-# your own HTTP endpoint: a form with image, instruction, seed and each --setting; the image back as the body
-mse generate --model https://your-api/edit --name "Your Model v2"
-
-# your own code
-mse generate --model my_model.py:MyModel --name "Your Model v2"
+[settings]                            # sent with every request
+guidance = 5
+aspect_ratio = "$aspect_ratio"        # $aspect_ratio, $width, $height are filled in per request
 ```
 
-Your own code is a class with one method ([`examples/my_model.py`](examples/my_model.py) is a template):
+```bash
+mse generate --config guidance-5.toml
+```
+
+The same can go on the command line instead (`--name`, `--model`, `--setting key=value`, `--edit-check`); flags given there win over the file.
+
+`model` can be:
+
+- **`fal:<endpoint>`**, any image-edit endpoint on fal.ai (`FAL_KEY`); the settings become the request's fields.
+- **`openai:<model>`**, OpenAI's image edit API or any API that speaks it (`OPENAI_API_KEY`; a `base_url` setting for another host).
+- **`https://your-api/edit`**, your own endpoint: a form with `image`, `instruction`, `seed` and each setting; the edited image back as the response body.
+- **`file.py:Class`**, your own code: a class with one method ([`examples/my_model.py`](examples/my_model.py) is a template).
 
 ```python
 from mse_kit.model import EditRequest, Refused
 
-class MyModel:
+class AcmeModel:
     def edit(self, request: EditRequest) -> bytes:
         # request.image: the step's input, exactly as the previous step returned it
         # request.instruction: e.g. "Change the woman's coat to red."
+        # request.settings: your [settings], placeholders filled in
         # also request.aspect_ratio ("3:2", "2:3", "1:1"), request.input_size, request.seed
         return edited_image_bytes  # PNG, JPEG or WebP
 ```
 
-Raise `Refused` when your API refuses or rejects a request; that uses one of the step's three tries. Any other error is retried. In `--setting` values, `$aspect_ratio`, `$width` and `$height` are filled in per request.
+Raise `Refused` when your API refuses or rejects a request; that uses one of the step's three tries. Any other error is retried.
 
 Each configuration goes to `runs/<name>/`: every image your model returned, and the face crop people vote on. The same command continues an interrupted run. `--photos wc62403000,wc53784969,wc74785277` runs three photos (one of each shape) for a quick look first.
 
@@ -78,7 +87,7 @@ Each configuration goes to `runs/<name>/`: every image your model returned, and 
 mse submit --out "runs/your-model-high-quality"
 ```
 
-Uploads the face crops of every finished chain and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
+Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
 
 **Configurations as candidates.** By default every configuration you submit is also matched against the ones you submitted before, which spends votes comparing your configurations with each other. To rank each one only against the public models, submit it as a candidate:
 

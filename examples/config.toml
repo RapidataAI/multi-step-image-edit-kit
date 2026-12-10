@@ -1,0 +1,11 @@
+# mse generate --config examples/config.toml
+name = "Acme Edit, guidance 5"      # one name per configuration you try
+model = "examples/my_model.py:MyModel"
+edit_check = false
+
+# Sent to your model with every request. "$aspect_ratio", "$width" and "$height" are filled in
+# with the photo's aspect ratio and the step input's size.
+[settings]
+guidance = 5
+steps = 30
+aspect_ratio = "$aspect_ratio"

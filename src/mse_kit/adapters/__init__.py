@@ -38,7 +38,7 @@ def load_model(spec: str, settings: dict[str, str]) -> EditModel:
         module = importlib.import_module(module_name)
     model = getattr(module, attribute)
     if isinstance(model, type):
-        model = model(**settings) if settings else model()
+        model = model()
     if not hasattr(model, "edit"):
         raise SystemExit(f"{spec} has no edit(request) method")
     return model

@@ -64,7 +64,34 @@ def cmd_photos(args) -> None:
     print(f"{len(photos)} photos of {benchmark} in {PHOTOS}")
 
 
+def _from_config(args) -> None:
+    """A `--config` TOML file fills `name`, `model`, `edit_check` and `[settings]`; flags given on the
+    command line win."""
+    if not args.config:
+        return
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.10
+        import tomli as tomllib
+    config = tomllib.loads(Path(args.config).read_text())
+    args.name = args.name or config.get("name")
+    args.model = args.model or config.get("model")
+    args.edit_check = args.edit_check or bool(config.get("edit_check", False))
+    from_file = [f"{key}={_text(value)}" for key, value in (config.get("settings") or {}).items()]
+    given = {pair.partition("=")[0] for pair in args.setting}
+    args.setting = [pair for pair in from_file if pair.partition("=")[0] not in given] + args.setting
+
+
+def _text(value) -> str:
+    if isinstance(value, str):
+        return value
+    return json.dumps(value)
+
+
 def cmd_generate(args) -> None:
+    _from_config(args)
+    if not args.model or not args.name:
+        raise SystemExit("give --model and --name, on the command line or in --config")
     photos = load_photos(PHOTOS)
     if args.photos:
         wanted = set(args.photos.split(","))
@@ -91,7 +118,7 @@ def cmd_generate(args) -> None:
     failed = 0
     with ThreadPoolExecutor(args.workers) as pool:
         futures = {
-            pool.submit(make_chain, p, source_image(p, CACHE), model, args.name, check, out / p.photo_id): p
+            pool.submit(make_chain, p, source_image(p, CACHE), model, args.name, check, out / p.photo_id, print, settings): p
             for p in photos
         }
         for future in as_completed(futures):
@@ -176,9 +203,10 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_photos)
 
     p = sub.add_parser("generate", help="make your model's five-step chains and face crops")
-    p.add_argument("--model", required=True, help="fal:<endpoint>, openai:<model>, https://<your endpoint>, or file.py:object")
-    p.add_argument("--name", required=True, help="the model's name on your fork; one name per configuration you try")
-    p.add_argument("--setting", action="append", default=[], help="key=value sent with every request; $aspect_ratio, $width, $height are filled in")
+    p.add_argument("--config", help="a TOML file with name, model, edit_check and a [settings] table")
+    p.add_argument("--model", help="fal:<endpoint>, openai:<model>, https://<your endpoint>, or file.py:object")
+    p.add_argument("--name", help="the model's name on your fork; one name per configuration you try")
+    p.add_argument("--setting", action="append", default=[], help="key=value sent to your model with every request; $aspect_ratio, $width, $height are filled in")
     p.add_argument("--edit-check", action="store_true", help="check each step with gpt-6.1-sol and retry a step it says was not done (needs OPENAI_API_KEY)")
     p.add_argument("--photos", help="only these photo ids, comma-separated")
     p.add_argument("--limit", type=int, help="only the first N photos")

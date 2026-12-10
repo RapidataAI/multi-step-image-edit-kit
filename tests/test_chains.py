@@ -89,3 +89,22 @@ def test_a_run_continues_where_it_stopped(tmp_path, monkeypatch):
     assert [r.step for r in model.requests] == [3, 4, 5]
     assert model.requests[0].image == png((2, 2, 2))
 
+
+
+def test_a_config_file_fills_the_flags_and_flags_win(tmp_path):
+    from types import SimpleNamespace
+
+    from mse_kit import cli
+
+    config = tmp_path / "c.toml"
+    config.write_text('name = "A"\nmodel = "x.py:M"\nedit_check = true\n[settings]\nguidance = 5\nfast = true\nsize = "$width"\n')
+    args = SimpleNamespace(config=str(config), name=None, model=None, edit_check=False, setting=["guidance=7"])
+    cli._from_config(args)
+    assert (args.name, args.model, args.edit_check) == ("A", "x.py:M", True)
+    assert sorted(args.setting) == ["fast=true", "guidance=7", "size=$width"]
+
+
+def test_settings_reach_the_model_filled_in(tmp_path):
+    model = Model()
+    make_chain(PHOTO, SOURCE, model, "m", None, tmp_path, log=lambda _: None, settings={"ar": "$aspect_ratio", "w": "$width", "g": "5"})
+    assert model.requests[0].settings == {"ar": "3:2", "w": "120", "g": "5"}
