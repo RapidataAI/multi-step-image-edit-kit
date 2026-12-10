@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mse_kit.crop import CROP_SIDE, face_crop, parse_face_box
+from msie_kit.crop import CROP_SIDE, face_crop, parse_face_box
 
 CASES = [
     ((1248, 832), (1100, 740), (0.22904, 0.20877, 0.41462, 0.487), "20888e56087d408f29c473069bad3b88f46cf1a22330c192fffa176aedeb7d6a"),

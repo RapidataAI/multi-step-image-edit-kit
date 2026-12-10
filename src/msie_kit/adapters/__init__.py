@@ -7,21 +7,21 @@ import importlib
 import importlib.util
 from pathlib import Path
 
-from mse_kit.model import EditModel
+from msie_kit.model import EditModel
 
 
 def load_model(spec: str, settings: dict[str, str]) -> EditModel:
     kind, _, target = spec.partition(":")
     if kind == "fal":
-        from mse_kit.adapters.fal import FalModel
+        from msie_kit.adapters.fal import FalModel
 
         return FalModel(target, settings)
     if kind == "openai":
-        from mse_kit.adapters.openai_images import OpenAIImagesModel
+        from msie_kit.adapters.openai_images import OpenAIImagesModel
 
         return OpenAIImagesModel(target, settings)
     if kind in ("http", "https"):
-        from mse_kit.adapters.http import HttpModel
+        from msie_kit.adapters.http import HttpModel
 
         return HttpModel(spec, settings)
     module_name, _, attribute = spec.rpartition(":")

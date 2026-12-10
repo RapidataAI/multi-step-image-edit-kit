@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import httpx
 
-from mse_kit.adapters import fill
-from mse_kit.images import EXTENSIONS
-from mse_kit.model import EditRequest, Refused
+from msie_kit.adapters import fill
+from msie_kit.images import EXTENSIONS
+from msie_kit.model import EditRequest, Refused
 
 
 class HttpModel:

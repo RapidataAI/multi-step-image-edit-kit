@@ -8,8 +8,8 @@ from pathlib import Path
 
 import httpx
 
-from mse_kit.crop import parse_face_box
-from mse_kit.images import EXTENSIONS, content_type
+from msie_kit.crop import parse_face_box
+from msie_kit.images import EXTENSIONS, content_type
 
 ASSETS = "https://assets.rapidata.ai/"
 
@@ -50,7 +50,7 @@ def save(photos: list[Photo], path: Path) -> None:
 
 def load(path: Path) -> list[Photo]:
     if not path.exists():
-        raise SystemExit(f"{path} is missing: run `mse photos` first")
+        raise SystemExit(f"{path} is missing: run `msie photos` first")
     return [
         Photo(p["photo_id"], p["source_url"], tuple(p["face_box"]), tuple(p["steps"]))
         for p in json.loads(path.read_text())

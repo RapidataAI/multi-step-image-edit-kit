@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 *.egg-info/
-.mse.json
+.msie.json
 photos.json
 photos/
 runs/

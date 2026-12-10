@@ -1,4 +1,4 @@
-# mse generate --config examples/config.toml
+# msie generate --config examples/config.toml
 name = "Acme Edit, guidance 5"      # one name per configuration you try
 model = "examples/my_model.py:MyModel"
 edit_check = false

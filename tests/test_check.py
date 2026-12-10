@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from mse_kit.check import CheckFailed, EditCheck, PROMPT
+from msie_kit.check import CheckFailed, EditCheck, PROMPT
 
 
 class FakeClient:

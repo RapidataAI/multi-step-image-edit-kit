@@ -6,7 +6,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from mse_kit.photos import Photo, from_prompt
+from msie_kit.photos import Photo, from_prompt
 
 # Multi-step Image Edit on benchmark.ai.
 PUBLIC_BENCHMARK = "bmk_1ZqZJsP7VXHeeH"
@@ -38,7 +38,7 @@ def fork(rapidata, source: str = PUBLIC_BENCHMARK, wait_seconds: int = 1800) -> 
         if status == "Failed":
             raise SystemExit(f"fork {benchmark_id} failed on the platform; fork again")
         if time.monotonic() > deadline:
-            raise SystemExit(f"fork {benchmark_id} is still copying; check it later with `mse status`")
+            raise SystemExit(f"fork {benchmark_id} is still copying; check it later with `msie status`")
         time.sleep(10)
 
 

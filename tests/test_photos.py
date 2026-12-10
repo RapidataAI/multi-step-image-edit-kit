@@ -1,4 +1,4 @@
-from mse_kit.photos import from_prompt
+from msie_kit.photos import from_prompt
 
 
 def test_a_photo_from_its_prompt():

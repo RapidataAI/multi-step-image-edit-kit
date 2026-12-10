@@ -1,4 +1,4 @@
-"""`mse`: fork the benchmark, generate your model's chains, submit them, top them up."""
+"""`msie`: fork the benchmark, generate your model's chains, submit them, top them up."""
 
 from __future__ import annotations
 
@@ -11,14 +11,14 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from mse_kit import platform
-from mse_kit.adapters import load_model
-from mse_kit.chains import make_chain
-from mse_kit.photos import load as load_photos
-from mse_kit.photos import save as save_photos
-from mse_kit.photos import source_image
+from msie_kit import platform
+from msie_kit.adapters import load_model
+from msie_kit.chains import make_chain
+from msie_kit.photos import load as load_photos
+from msie_kit.photos import save as save_photos
+from msie_kit.photos import source_image
 
-CONFIG = Path(".mse.json")
+CONFIG = Path(".msie.json")
 PHOTOS = Path("photos.json")
 CACHE = Path("photos")
 TOP_UP_RESPONSES = 10000
@@ -31,7 +31,7 @@ def _config() -> dict:
 def _benchmark(args) -> str:
     benchmark = args.benchmark or _config().get("benchmark")
     if not benchmark:
-        raise SystemExit("no benchmark: run `mse fork` first, or pass --benchmark")
+        raise SystemExit("no benchmark: run `msie fork` first, or pass --benchmark")
     return benchmark
 
 
@@ -54,7 +54,7 @@ def cmd_fork(args) -> None:
     print(f"forking {args.source}; the copy takes a few minutes")
     benchmark = platform.fork(rapidata, args.source)
     CONFIG.write_text(json.dumps(_config() | {"benchmark": benchmark}, indent=1))
-    print(f"your fork: {benchmark} (saved in {CONFIG}); next: mse photos")
+    print(f"your fork: {benchmark} (saved in {CONFIG}); next: msie photos")
 
 
 def cmd_photos(args) -> None:
@@ -102,7 +102,7 @@ def cmd_generate(args) -> None:
     model = load_model(args.model, settings)
     check = None
     if args.edit_check:
-        from mse_kit.check import EditCheck
+        from msie_kit.check import EditCheck
 
         check = EditCheck()
     out = Path(args.out or f"runs/{_slug(args.name)}")
@@ -163,9 +163,9 @@ def cmd_submit(args) -> None:
     finished = [c for c in chains if c["status"] == "finished" and (out / c["photoId"] / "crop.png").exists()]
     unfinished = sum(c["status"] == "editing" for c in chains)
     if not finished:
-        raise SystemExit(f"no finished chains in {out}: run `mse generate` first")
+        raise SystemExit(f"no finished chains in {out}: run `msie generate` first")
     if unfinished:
-        print(f"note: {unfinished} chains are unfinished and left out; `mse generate` again would finish them")
+        print(f"note: {unfinished} chains are unfinished and left out; `msie generate` again would finish them")
     rapidata = platform.client()
     crops = [(c["photoId"], out / c["photoId"] / "crop.png") for c in finished]
     name = shown_name(run)
@@ -173,7 +173,7 @@ def cmd_submit(args) -> None:
     (out / "participant.json").write_text(json.dumps({"benchmark": benchmark, "participant": participant}, indent=1))
     print(f"{name}: {len(crops)} of {total} photos uploaded to {benchmark} as {participant}")
     if args.no_run:
-        print(f"votes not started (--no-run); start them with: mse start --out {out}")
+        print(f"votes not started (--no-run); start them with: msie start --out {out}")
         return
     platform.submit(rapidata, participant)
     print("votes started; see the standings in the Rapidata dashboard")
@@ -198,7 +198,7 @@ def cmd_top_up(args) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="mse", description=__doc__)
+    parser = argparse.ArgumentParser(prog="msie", description=__doc__)
     sub = parser.add_subparsers(required=True)
 
     p = sub.add_parser("fork", help="copy the public benchmark into your organization")

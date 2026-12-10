@@ -1,4 +1,4 @@
-"""A model of your own: `mse generate --model examples/my_model.py:MyModel --name "My Model 1.0"`,
+"""A model of your own: `msie generate --model examples/my_model.py:MyModel --name "My Model 1.0"`,
 or with `--config examples/config.toml`.
 
 Replace the body of `edit` with a call to your API. Send `request.image` as it is (the previous
@@ -9,7 +9,7 @@ import os
 
 import httpx
 
-from mse_kit.model import EditRequest, Refused
+from msie_kit.model import EditRequest, Refused
 
 
 class MyModel:

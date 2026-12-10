@@ -3,10 +3,10 @@ import json
 
 from PIL import Image
 
-from mse_kit import chains
-from mse_kit.chains import make_chain
-from mse_kit.model import Refused
-from mse_kit.photos import Photo
+from msie_kit import chains
+from msie_kit.chains import make_chain
+from msie_kit.model import Refused
+from msie_kit.photos import Photo
 
 PHOTO = Photo("p1", "https://example.com/p1.png", (0.3, 0.2, 0.6, 0.5), tuple(f"edit {n}" for n in range(1, 6)))
 
@@ -94,7 +94,7 @@ def test_a_run_continues_where_it_stopped(tmp_path, monkeypatch):
 def test_a_config_file_fills_the_flags_and_flags_win(tmp_path):
     from types import SimpleNamespace
 
-    from mse_kit import cli
+    from msie_kit import cli
 
     config = tmp_path / "c.toml"
     config.write_text('name = "A"\nmodel = "x.py:M"\nedit_check = true\n[settings]\nguidance = 5\nfast = true\nsize = "$width"\n')
@@ -111,7 +111,7 @@ def test_settings_reach_the_model_filled_in(tmp_path):
 
 
 def test_a_run_without_the_check_says_so_in_its_name():
-    from mse_kit.cli import shown_name
+    from msie_kit.cli import shown_name
 
     assert shown_name({"name": "Acme", "editCheck": True}) == "Acme"
     assert shown_name({"name": "Acme", "editCheck": False}) == "Acme (no edit check)"

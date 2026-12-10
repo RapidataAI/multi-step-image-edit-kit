@@ -13,11 +13,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from mse_kit.adapters import fill
-from mse_kit.crop import face_crop
-from mse_kit.images import EXTENSIONS, content_type, size_of
-from mse_kit.model import EditModel, EditRequest, Refused, aspect_ratio, edit_seed
-from mse_kit.photos import Photo
+from msie_kit.adapters import fill
+from msie_kit.crop import face_crop
+from msie_kit.images import EXTENSIONS, content_type, size_of
+from msie_kit.model import EditModel, EditRequest, Refused, aspect_ratio, edit_seed
+from msie_kit.photos import Photo
 
 MAX_TRIES = 3
 # A failure that is not a refusal (a timeout, a 5xx, a dropped connection) is sent again this

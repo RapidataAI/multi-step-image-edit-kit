@@ -7,10 +7,10 @@ The benchmark asks how well a model keeps a person's face when it edits the same
 You work in your own copy (fork) of the benchmark, with every public model and its votes already in it. Each configuration you submit is ranked against them and against your other configurations.
 
 ```
-mse fork        copy the benchmark into your Rapidata organization (once)
-mse photos      download its photos and edits (once)
-mse generate    run your model on every photo, five edits in a row
-mse submit      upload the result and start the votes
+msie fork        copy the benchmark into your Rapidata organization (once)
+msie photos      download its photos and edits (once)
+msie generate    run your model on every photo, five edits in a row
+msie submit      upload the result and start the votes
 ```
 
 Then change a setting, generate and submit again under a new name, and compare.
@@ -29,11 +29,11 @@ Log in to Rapidata by setting `RAPIDATA_CLIENT_ID` and `RAPIDATA_CLIENT_SECRET`,
 
 ```bash
 mkdir my-benchmark && cd my-benchmark
-mse fork
-mse photos
+msie fork
+msie photos
 ```
 
-The fork takes a few minutes; its id is saved in `.mse.json` and every later command in this folder uses it. `photos.json` then holds the 199 photos, each with its face box and five edits.
+The fork takes a few minutes; its id is saved in `.msie.json` and every later command in this folder uses it. `photos.json` then holds the 199 photos, each with its face box and five edits.
 
 ## Generate
 
@@ -51,7 +51,7 @@ aspect_ratio = "$aspect_ratio"        # $aspect_ratio, $width, $height are fille
 ```
 
 ```bash
-mse generate --config guidance-5.toml
+msie generate --config guidance-5.toml
 ```
 
 The same can go on the command line instead (`--name`, `--model`, `--setting key=value`, `--edit-check`); flags given there win over the file.
@@ -64,7 +64,7 @@ The same can go on the command line instead (`--name`, `--model`, `--setting key
 - **`file.py:Class`**, your own code: a class with one method ([`examples/my_model.py`](examples/my_model.py) is a template).
 
 ```python
-from mse_kit.model import EditRequest, Refused
+from msie_kit.model import EditRequest, Refused
 
 class AcmeModel:
     def edit(self, request: EditRequest) -> bytes:
@@ -84,7 +84,7 @@ Each configuration goes to `runs/<name>/`: every image your model returned, and 
 ## Submit
 
 ```bash
-mse submit --out "runs/your-model-high-quality"
+msie submit --out "runs/your-model-high-quality"
 ```
 
 Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
@@ -92,12 +92,12 @@ Uploads the face crops of every finished chain (a photo whose chain stopped is l
 **Configurations as candidates.** By default every configuration you submit is also matched against the ones you submitted before, which spends votes comparing your configurations with each other. To rank each one only against the public models, submit it as a candidate:
 
 ```bash
-mse submit --out "runs/your-model-high-quality" --candidate
+msie submit --out "runs/your-model-high-quality" --candidate
 ```
 
-A candidate plays the whole field in its own votes, but configurations you submit later are not matched against it. When you have picked one, `mse promote --out …` adds it to the field, so later submissions play it too (promoting starts no new votes).
+A candidate plays the whole field in its own votes, but configurations you submit later are not matched against it. When you have picked one, `msie promote --out …` adds it to the field, so later submissions play it too (promoting starts no new votes).
 
-`--no-run` uploads without starting the votes (`mse start --out …` starts them later). `mse top-up --out … --responses 10000` adds votes to a submitted configuration.
+`--no-run` uploads without starting the votes (`msie start --out …` starts them later). `msie top-up --out … --responses 10000` adds votes to a submitted configuration.
 
 ## License
 

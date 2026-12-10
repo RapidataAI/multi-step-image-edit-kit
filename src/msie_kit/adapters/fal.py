@@ -6,8 +6,8 @@ import json
 
 import httpx
 
-from mse_kit.adapters import fill
-from mse_kit.model import EditRequest, Refused
+from msie_kit.adapters import fill
+from msie_kit.model import EditRequest, Refused
 
 # Fields the kit sets itself; a --setting for one of them is refused.
 RESERVED = ("prompt", "image_urls", "image_url", "seed", "num_images")
