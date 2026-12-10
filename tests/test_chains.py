@@ -108,3 +108,10 @@ def test_settings_reach_the_model_filled_in(tmp_path):
     model = Model()
     make_chain(PHOTO, SOURCE, model, "m", None, tmp_path, log=lambda _: None, settings={"ar": "$aspect_ratio", "w": "$width", "g": "5"})
     assert model.requests[0].settings == {"ar": "3:2", "w": "120", "g": "5"}
+
+
+def test_a_run_without_the_check_says_so_in_its_name():
+    from mse_kit.cli import shown_name
+
+    assert shown_name({"name": "Acme", "editCheck": True}) == "Acme"
+    assert shown_name({"name": "Acme", "editCheck": False}) == "Acme (no edit check)"

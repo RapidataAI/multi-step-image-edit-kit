@@ -148,6 +148,12 @@ def cmd_status(args) -> None:
     _print_status(Path(args.out))
 
 
+def shown_name(run: dict) -> str:
+    """The name on the benchmark; a run without the edit check says so, since every public model
+    went through it."""
+    return run["name"] if run["editCheck"] else f"{run['name']} (no edit check)"
+
+
 def cmd_submit(args) -> None:
     out = Path(args.out)
     run = json.loads((out / "run.json").read_text())
@@ -162,9 +168,10 @@ def cmd_submit(args) -> None:
         print(f"note: {unfinished} chains are unfinished and left out; `mse generate` again would finish them")
     rapidata = platform.client()
     crops = [(c["photoId"], out / c["photoId"] / "crop.png") for c in finished]
-    participant = platform.add_model(rapidata, benchmark, run["name"], crops, args.candidate)
+    name = shown_name(run)
+    participant = platform.add_model(rapidata, benchmark, name, crops, args.candidate)
     (out / "participant.json").write_text(json.dumps({"benchmark": benchmark, "participant": participant}, indent=1))
-    print(f"{run['name']}: {len(crops)} of {total} photos uploaded to {benchmark} as {participant}")
+    print(f"{name}: {len(crops)} of {total} photos uploaded to {benchmark} as {participant}")
     if args.no_run:
         print(f"votes not started (--no-run); start them with: mse start --out {out}")
         return

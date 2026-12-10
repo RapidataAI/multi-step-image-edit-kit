@@ -79,7 +79,7 @@ Raise `Refused` when your API refuses or rejects a request; that uses one of the
 
 Each configuration goes to `runs/<name>/`: every image your model returned, and the face crop people vote on. The same command continues an interrupted run. `--photos wc62403000,wc53784969,wc74785277` runs three photos (one of each shape) for a quick look first.
 
-**Optional edit check.** `--edit-check` has OpenAI's `gpt-6.1-sol` look at each step (needs `OPENAI_API_KEY`, one to two cents per check). When it says the edit was not done, the step is tried again, up to three times; after that the chain stops and the photo is left out. Without it, each step's first image is kept.
+**Optional edit check.** `--edit-check` has OpenAI's `gpt-6.1-sol` look at each step (needs `OPENAI_API_KEY`, one to two cents per check). When it says the edit was not done, the step is tried again, up to three times; after that the chain stops and the photo is left out. Without it, each step's first image is kept, and the configuration's name on the benchmark ends in "(no edit check)": every public model went through the check, and a model that skips edits keeps the face untouched, which wins identity votes.
 
 ## Submit
 
