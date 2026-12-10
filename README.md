@@ -20,7 +20,7 @@ Then change a setting, generate and submit again under a new name, and compare.
 Python 3.10 to 3.13.
 
 ```bash
-pip install "multi-step-image-edit-kit[fal,openai] @ git+https://github.com/RapidataAI/agent-multi-step-image-edit-kit.git"
+pip install "multi-step-image-edit-kit[fal,openai] @ git+https://github.com/RapidataAI/multi-step-image-edit-kit.git"
 ```
 
 Log in to Rapidata by setting `RAPIDATA_CLIENT_ID` and `RAPIDATA_CLIENT_SECRET`, or let the first command open a browser login.
