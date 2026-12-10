@@ -135,7 +135,7 @@ def cmd_submit(args) -> None:
         print(f"note: {unfinished} chains are unfinished and left out; `mse generate` again would finish them")
     rapidata = platform.client()
     crops = [(c["photoId"], out / c["photoId"] / "crop.png") for c in finished]
-    participant = platform.add_model(rapidata, benchmark, run["name"], crops)
+    participant = platform.add_model(rapidata, benchmark, run["name"], crops, args.candidate)
     (out / "participant.json").write_text(json.dumps({"benchmark": benchmark, "participant": participant}, indent=1))
     print(f"{run['name']}: {len(crops)} of {total} photos uploaded to {benchmark} as {participant}")
     if args.no_run:
@@ -149,6 +149,12 @@ def cmd_start(args) -> None:
     saved = json.loads((Path(args.out) / "participant.json").read_text())
     platform.submit(platform.client(), saved["participant"])
     print("votes started; see the standings in the Rapidata dashboard")
+
+
+def cmd_promote(args) -> None:
+    saved = json.loads((Path(args.out) / "participant.json").read_text())
+    platform.promote(platform.client(), saved["participant"])
+    print("promoted: configurations submitted from now on are matched against this one too")
 
 
 def cmd_top_up(args) -> None:
@@ -187,12 +193,17 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("submit", help="add the model with its face crops to your fork and start its votes")
     p.add_argument("--out", required=True)
     p.add_argument("--benchmark")
+    p.add_argument("--candidate", action="store_true", help="matched only against the models already in the field, never against configurations you submit later")
     p.add_argument("--no-run", action="store_true", help="upload without starting the votes")
     p.set_defaults(func=cmd_submit)
 
     p = sub.add_parser("start", help="start the votes of a model uploaded with --no-run")
     p.add_argument("--out", required=True)
     p.set_defaults(func=cmd_start)
+
+    p = sub.add_parser("promote", help="let configurations submitted later be matched against this candidate")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_promote)
 
     p = sub.add_parser("top-up", help="more votes for a submitted model, beyond its starting run")
     p.add_argument("--out", required=True)

@@ -53,13 +53,16 @@ def photos(rapidata, benchmark_id: str) -> list[Photo]:
         page += 1
 
 
-def add_model(rapidata, benchmark_id: str, name: str, crops: list[tuple[str, Path]]) -> str:
+def add_model(
+    rapidata, benchmark_id: str, name: str, crops: list[tuple[str, Path]], candidate: bool = False
+) -> str:
     """The participant with one face crop per photo; not submitted yet."""
     benchmark = rapidata.mri.get_benchmark_by_id(benchmark_id)
     participant = benchmark.add_model(
         name=name,
         media=[str(path) for _, path in crops],
         identifiers=[photo_id for photo_id, _ in crops],
+        is_candidate=candidate,
     )
     return participant.id
 
@@ -71,6 +74,11 @@ def submit(rapidata, participant_id: str) -> None:
     _api(rapidata).participant_api.participants_submit_post(
         submit_participants_endpoint_input=SubmitParticipantsEndpointInput(participantIds=[participant_id])
     )
+
+
+def promote(rapidata, participant_id: str) -> None:
+    """A candidate joins the field: models submitted from now on play it too."""
+    _api(rapidata).participant_api.participant_participant_id_promote_post(participant_id=participant_id)
 
 
 def top_up(rapidata, benchmark_id: str, participant_id: str, responses: int) -> str:

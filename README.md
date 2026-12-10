@@ -80,6 +80,14 @@ mse submit --out "runs/your-model-high-quality"
 
 Uploads the face crops of every finished chain and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
 
+**Configurations as candidates.** By default every configuration you submit is also matched against the ones you submitted before, which spends votes comparing your configurations with each other. To rank each one only against the public models, submit it as a candidate:
+
+```bash
+mse submit --out "runs/your-model-high-quality" --candidate
+```
+
+A candidate plays the whole field in its own votes, but configurations you submit later are not matched against it. When you have picked one, `mse promote --out …` adds it to the field, so later submissions play it too (promoting starts no new votes).
+
 `--no-run` uploads without starting the votes (`mse start --out …` starts them later). `mse top-up --out … --responses 10000` adds votes to a submitted configuration.
 
 ## License
