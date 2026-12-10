@@ -1,0 +1,87 @@
+# Multi-step Image Edit kit
+
+Test your image-editing model on [Rapidata's Multi-step Image Edit benchmark](https://www.benchmark.ai/multi-step-image-edit) through your own API, and compare configurations of it by human votes.
+
+The benchmark asks how well a model keeps a person's face when it edits the same photo five times in a row. Each of 199 photos gets five everyday edits (clothing, objects, text in the scene), each made on the model's own previous output; none of them touch the face. People see the original face and two models' faces after the fifth edit and pick the one that looks more like the original.
+
+You work in your own copy (fork) of the benchmark, with every public model and its votes already in it. Each configuration you submit is ranked against them and against your other configurations.
+
+```
+mse fork        copy the benchmark into your Rapidata organization (once)
+mse photos      download its photos and edits (once)
+mse generate    run your model on every photo, five edits in a row
+mse submit      upload the result and start the votes
+```
+
+Then change a setting, generate and submit again under a new name, and compare.
+
+## Install
+
+Python 3.10 to 3.13.
+
+```bash
+pip install "multi-step-image-edit-kit[fal,openai] @ git+https://github.com/RapidataAI/agent-multi-step-image-edit-kit.git"
+```
+
+Log in to Rapidata by setting `RAPIDATA_CLIENT_ID` and `RAPIDATA_CLIENT_SECRET`, or let the first command open a browser login.
+
+## Fork and download (once)
+
+```bash
+mkdir my-benchmark && cd my-benchmark
+mse fork
+mse photos
+```
+
+The fork takes a few minutes; its id is saved in `.mse.json` and every later command in this folder uses it. `photos.json` then holds the 199 photos, each with its face box and five edits.
+
+## Generate
+
+Point `--model` at your model and name the configuration:
+
+```bash
+# a model on fal.ai (FAL_KEY)
+mse generate --model fal:your-org/your-model/edit --name "Your Model, high quality" --setting quality=high
+
+# an OpenAI-style image edit API (OPENAI_API_KEY; --setting base_url=… for another host)
+mse generate --model openai:your-model --name "Your Model, high quality" --setting quality=high
+
+# your own HTTP endpoint: a form with image, instruction, seed and each --setting; the image back as the body
+mse generate --model https://your-api/edit --name "Your Model v2"
+
+# your own code
+mse generate --model my_model.py:MyModel --name "Your Model v2"
+```
+
+Your own code is a class with one method ([`examples/my_model.py`](examples/my_model.py) is a template):
+
+```python
+from mse_kit.model import EditRequest, Refused
+
+class MyModel:
+    def edit(self, request: EditRequest) -> bytes:
+        # request.image: the step's input, exactly as the previous step returned it
+        # request.instruction: e.g. "Change the woman's coat to red."
+        # also request.aspect_ratio ("3:2", "2:3", "1:1"), request.input_size, request.seed
+        return edited_image_bytes  # PNG, JPEG or WebP
+```
+
+Raise `Refused` when your API refuses or rejects a request; that uses one of the step's three tries. Any other error is retried. In `--setting` values, `$aspect_ratio`, `$width` and `$height` are filled in per request.
+
+Each configuration goes to `runs/<name>/`: every image your model returned, and the face crop people vote on. The same command continues an interrupted run. `--photos wc62403000,wc53784969,wc74785277` runs three photos (one of each shape) for a quick look first.
+
+**Optional edit check.** `--edit-check` has OpenAI's `gpt-6.1-sol` look at each step (needs `OPENAI_API_KEY`, one to two cents per check). When it says the edit was not done, the step is tried again, up to three times; after that the chain stops and the photo is left out. Without it, each step's first image is kept.
+
+## Submit
+
+```bash
+mse submit --out "runs/your-model-high-quality"
+```
+
+Uploads the face crops of every finished chain and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
+
+`--no-run` uploads without starting the votes (`mse start --out …` starts them later). `mse top-up --out … --responses 10000` adds votes to a submitted configuration.
+
+## License
+
+Apache 2.0. The photos keep their own licences (Wikimedia Commons and Openverse; sources and attribution are in the [public dataset](https://huggingface.co/datasets/Rapidata/multi-step-image-edit-identity-drift-human-feedback-benchmark)).

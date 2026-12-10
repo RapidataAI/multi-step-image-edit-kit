@@ -1,0 +1,69 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "instruction_clear": {
+      "type": "boolean",
+      "description": "the BEFORE image has exactly one thing the instruction can refer to, and any named place exists"
+    },
+    "target_in_before": {
+      "type": "string",
+      "description": "the item the instruction refers to and where it is in BEFORE"
+    },
+    "target_in_after": {
+      "type": "string",
+      "description": "what is at that place in AFTER, and where the item is now (or 'gone')"
+    },
+    "placement_ok": {
+      "type": "boolean",
+      "description": "the result is where the instruction says (or, if no place is named, where a reader would expect); true for remove"
+    },
+    "origin_cleared": {
+      "type": "boolean",
+      "description": "for move/relocate and replace: the old item is no longer at its old place; true for other operations"
+    },
+    "right_item_changed": {
+      "type": "boolean",
+      "description": "the edit was applied to the intended item, not to a different item or person"
+    },
+    "attribute_ok": {
+      "type": "boolean",
+      "description": "the requested colour, words, material, pattern or object type is correct"
+    },
+    "framing_kept": {
+      "type": "boolean",
+      "description": "AFTER shows the same view as BEFORE: no zoom, crop, reframing, rotation or added/removed border"
+    },
+    "unrequested_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "MAJOR changes the instruction did not ask for: a person, garment or clearly visible object added or removed, or a different garment or object than the one named changed in colour, pattern, material or type. Do NOT list small redrawn details (logo or badge text, a pocket, a button, a seam, texture of a rock), changes to a person's face, hair, skin or body shape, slight colour/lighting/sharpness shifts, or changes that follow naturally from the edit (e.g. what is revealed behind a removed item, a garment's fit adjusting to a replacement)"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "done",
+        "partial",
+        "not_done"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "instruction_clear",
+    "target_in_before",
+    "target_in_after",
+    "placement_ok",
+    "origin_cleared",
+    "right_item_changed",
+    "attribute_ok",
+    "framing_kept",
+    "unrequested_changes",
+    "verdict",
+    "reason"
+  ]
+}

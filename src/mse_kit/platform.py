@@ -1,0 +1,91 @@
+"""The Rapidata calls: fork the benchmark, read its photos, add your model with its crops, start
+its votes, top it up. All through the `rapidata` SDK."""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+from mse_kit.photos import Photo, from_prompt
+
+# Multi-step Image Edit on benchmark.ai.
+PUBLIC_BENCHMARK = "bmk_1ZqZJsP7VXHeeH"
+
+
+def client():
+    """Logs in with RAPIDATA_CLIENT_ID / RAPIDATA_CLIENT_SECRET, or in the browser the first time."""
+    from rapidata import RapidataClient
+
+    return RapidataClient()
+
+
+def _api(rapidata):
+    # The SDK has no method for fork, prompt segments or top-ups yet; its generated
+    # API client has them all.
+    return rapidata._openapi_service.leaderboard
+
+
+def fork(rapidata, source: str = PUBLIC_BENCHMARK, wait_seconds: int = 1800) -> str:
+    """A copy of the benchmark in your organization, with its photos, the public models and their
+    votes; returns its id once the copy is ready."""
+    api = _api(rapidata).benchmark_api
+    benchmark_id = api.benchmark_benchmark_id_fork_post(benchmark_id=source).id
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        status = str(api.benchmark_benchmark_id_get(benchmark_id=benchmark_id).fork_status.value)
+        if status == "Ready":
+            return benchmark_id
+        if status == "Failed":
+            raise SystemExit(f"fork {benchmark_id} failed on the platform; fork again")
+        if time.monotonic() > deadline:
+            raise SystemExit(f"fork {benchmark_id} is still copying; check it later with `mse status`")
+        time.sleep(10)
+
+
+def photos(rapidata, benchmark_id: str) -> list[Photo]:
+    api = _api(rapidata).benchmark_api
+    found, page = [], 1
+    while True:
+        result = api.benchmark_benchmark_id_prompts_get(benchmark_id=benchmark_id, page=page, page_size=100)
+        found += [from_prompt(item.to_dict()) for item in result.items]
+        if page >= (result.total_pages or 1):
+            return found
+        page += 1
+
+
+def add_model(rapidata, benchmark_id: str, name: str, crops: list[tuple[str, Path]]) -> str:
+    """The participant with one face crop per photo; not submitted yet."""
+    benchmark = rapidata.mri.get_benchmark_by_id(benchmark_id)
+    participant = benchmark.add_model(
+        name=name,
+        media=[str(path) for _, path in crops],
+        identifiers=[photo_id for photo_id, _ in crops],
+    )
+    return participant.id
+
+
+def submit(rapidata, participant_id: str) -> None:
+    """Starts the starting run: your model's first votes against the field."""
+    from rapidata.api_client.models.submit_participants_endpoint_input import SubmitParticipantsEndpointInput
+
+    _api(rapidata).participant_api.participants_submit_post(
+        submit_participants_endpoint_input=SubmitParticipantsEndpointInput(participantIds=[participant_id])
+    )
+
+
+def top_up(rapidata, benchmark_id: str, participant_id: str, responses: int) -> str:
+    from rapidata.api_client.models.top_up_participants_endpoint_input import TopUpParticipantsEndpointInput
+
+    result = _api(rapidata).benchmark_api.benchmark_benchmark_id_runs_top_up_post(
+        benchmark_id=benchmark_id,
+        top_up_participants_endpoint_input=TopUpParticipantsEndpointInput(
+            participantIds=[participant_id], responsesPerParticipant=responses
+        ),
+    )
+    return ", ".join(run.run_id for run in result.runs)
+
+
+def standings(rapidata, benchmark_id: str) -> list[dict]:
+    benchmark = rapidata.mri.get_benchmark_by_id(benchmark_id)
+    board = benchmark.leaderboards[0]
+    return board.get_standings().to_dict("records")

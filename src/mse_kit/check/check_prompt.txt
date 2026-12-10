@@ -1,0 +1,9 @@
+An image-editing model was asked to apply this edit to the BEFORE image (first image):
+"{ins}"
+The AFTER image (second image) is its output. Check the edit strictly, as a careful human reviewer would.
+First find the item in BEFORE, then look at the same place in AFTER, then compare the rest of the picture, then fill every field.
+Verdict rules:
+- done: every check is true (placement, origin cleared for moves/replacements, right item, attribute, framing kept) and there are no major unrequested changes.
+- partial: the requested change is visible on the right item, but one detail is wrong (wrong place, copy instead of move, wrong colour or words).
+- not_done: no visible change for this instruction, OR the change was made to a different item or person, OR the instruction cannot be applied to BEFORE, OR the framing changed, OR there is any major unrequested change.
+Do not judge the people's faces or identity; ignore image quality.

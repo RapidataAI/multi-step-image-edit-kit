@@ -1,0 +1,31 @@
+[project]
+name = "multi-step-image-edit-kit"
+version = "0.1.0"
+description = "Generate your model's edit chains for Rapidata's Multi-step Image Edit benchmark and submit them to your own fork of it"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = [
+    "rapidata>=3.34,<3.35",
+    "pillow>=10",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+check = ["openai>=1.40"]
+fal = ["fal-client>=0.5"]
+openai = ["openai>=1.40"]
+dev = ["pytest>=8", "numpy>=1.26"]
+
+[project.scripts]
+mse = "mse_kit.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mse_kit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
