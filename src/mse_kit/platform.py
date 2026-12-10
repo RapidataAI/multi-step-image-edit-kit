@@ -92,8 +92,3 @@ def top_up(rapidata, benchmark_id: str, participant_id: str, responses: int) -> 
     )
     return ", ".join(run.run_id for run in result.runs)
 
-
-def standings(rapidata, benchmark_id: str) -> list[dict]:
-    benchmark = rapidata.mri.get_benchmark_by_id(benchmark_id)
-    board = benchmark.leaderboards[0]
-    return board.get_standings().to_dict("records")

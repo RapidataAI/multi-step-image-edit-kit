@@ -1,6 +1,6 @@
 """The benchmark's edit check: OpenAI's gpt-6.1-sol, shown the step's input and output image and
 its instruction, says whether the edit was made. `not_done` uses the try; `done` and `partial`
-keep the image. The prompt and schema are the ones every model on the public board was checked with."""
+keep the image. The prompt and schema are the benchmark's own."""
 
 from __future__ import annotations
 
