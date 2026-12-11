@@ -10,6 +10,7 @@ You work in your own copy (fork) of the benchmark, with every public model and i
 msie fork        copy the benchmark into your Rapidata organization (once)
 msie photos      download its photos and edits (once)
 msie generate    run your model on every photo, five edits in a row
+msie status      how far a configuration got, and whether it is submitted
 msie submit      upload the result and start the votes
 ```
 
@@ -17,13 +18,13 @@ Then change a setting, generate and submit again under a new name, and compare.
 
 ## Install
 
-Python 3.10 to 3.13.
+Python 3.10 or newer.
 
 ```bash
 pip install "multi-step-image-edit-kit[fal,openai] @ git+https://github.com/RapidataAI/multi-step-image-edit-kit.git"
 ```
 
-Log in to Rapidata by setting `RAPIDATA_CLIENT_ID` and `RAPIDATA_CLIENT_SECRET`, or let the first command open a browser login.
+Log in to Rapidata by setting `RAPIDATA_CLIENT_ID` and `RAPIDATA_CLIENT_SECRET` (in the [Rapidata dashboard](https://app.rapidata.ai): Settings → Access tokens → Generate new token), or let the first command open a browser login. When an AI coding agent runs the kit, the `rapidata` package prints a note asking it to read the SDK guide; the kit does not need it.
 
 ## Fork and download (once)
 
@@ -33,7 +34,7 @@ msie fork
 msie photos
 ```
 
-The fork takes a few minutes; its id is saved in `.msie.json` and every later command in this folder uses it. `photos.json` then holds the 199 photos, each with its face box and five edits.
+The fork can take a few minutes; its id is saved in `.msie.json` and every later command in this folder uses it. `photos.json` then holds the 199 photos, each with its face box and five edits.
 
 ## Generate
 
@@ -59,7 +60,7 @@ The same can go on the command line instead (`--name`, `--model`, `--setting key
 `model` can be:
 
 - **`fal:<endpoint>`**, any image-edit endpoint on fal.ai (`FAL_KEY`); the settings become the request's fields.
-- **`openai:<model>`**, OpenAI's image edit API or any API that speaks it (`OPENAI_API_KEY`; a `base_url` setting for another host).
+- **`openai:<model>`**, OpenAI's image edit API or any API that speaks it (`OPENAI_API_KEY`; a `base_url` setting for another host); the settings become `images.edit` parameters (`quality`, `size`, `output_format`, …).
 - **`https://your-api/edit`**, your own endpoint: a form with `image`, `instruction`, `seed` and each setting; the edited image back as the response body.
 - **`file.py:Class`**, your own code: a class with one method ([`examples/my_model.py`](examples/my_model.py) is a template).
 
@@ -77,9 +78,26 @@ class AcmeModel:
 
 Raise `Refused` when your API refuses or rejects a request; that uses one of the step's three tries. Any other error is retried.
 
-Each configuration goes to `runs/<name>/`: every image your model returned, and the face crop people vote on. The same command continues an interrupted run. `--photos wc62403000,wc53784969,wc74785277` runs three photos (one of each shape) for a quick look first.
+Each configuration goes to its own folder, `runs/` plus the name in lower case with dashes (`Acme Edit, guidance 5` → `runs/acme-edit-guidance-5`); generate prints it. The same command continues an interrupted run. `--photos wc62403000,wc53784969,wc74785277` runs three photos (one of each shape) for a quick look first.
 
-**Optional edit check.** `--edit-check` has OpenAI's `gpt-6.1-sol` look at each step (needs `OPENAI_API_KEY`, one to two cents per check). When it says the edit was not done, the step is tried again, up to three times; after that the chain stops and the photo is left out. Without it, each step's first image is kept, and the configuration's name on the benchmark ends in "(no edit check)": every public model went through the check, and a model that skips edits keeps the face untouched, which wins identity votes.
+**Optional edit check.** `--edit-check` has OpenAI's `gpt-6.1-sol` look at each step (needs `OPENAI_API_KEY`, the same key as an `openai:` model; one to two cents per check). When it says the edit was not done, the step is tried again, up to three times; after that the chain stops and the photo is left out. Without it, each step's first image is kept, and the configuration's name on the benchmark ends in "(no edit check)": every public model went through the check, and a model that skips edits keeps the face untouched, which wins identity votes.
+
+### What a run leaves on disk
+
+```
+runs/acme-edit-guidance-5/
+├── run.json             name, model, settings, edit check on or off
+├── participant.json     after submit: your fork and the model's id on it
+└── wc62403000/          one folder per photo
+    ├── step1_try1.png   every image your model returned, rejected tries included
+    ├── …
+    ├── step5_try3.png   (.png, .jpg or .webp, as returned)
+    ├── chain.json       status (finished, stopped, editing), and per step its instruction, the kept
+    │                    try, and each try's seed, time, error and edit check verdict
+    └── crop.png         the face crop people vote on; only for a finished chain
+```
+
+`photos.json` and `photos/` next to `runs/` hold the benchmark's photos, face boxes and edits; `.msie.json` holds your fork's id.
 
 ## Submit
 
@@ -87,7 +105,7 @@ Each configuration goes to `runs/<name>/`: every image your model returned, and 
 msie submit --out "runs/your-model-high-quality"
 ```
 
-Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
+Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization per response. A response is one person's vote between your model's face crop and another model's on the same photo; opponents are picked from the field automatically. The score covers only the photos you uploaded, so submit after a full run; for a quick look at a few photos, use `--no-run` and compare the crops yourself. Watch the standings on your fork's page, `https://app.rapidata.ai/mri/benchmarks/<your fork id>` (submit and `msie status` print it).
 
 For a cheaper first look, start fewer and add more later if the configuration looks promising:
 

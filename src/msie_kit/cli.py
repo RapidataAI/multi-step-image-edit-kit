@@ -36,6 +36,10 @@ def _benchmark(args) -> str:
     return benchmark
 
 
+def dashboard(benchmark: str) -> str:
+    return f"https://app.rapidata.ai/mri/benchmarks/{benchmark}"
+
+
 def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -52,7 +56,7 @@ def _settings(pairs: list[str]) -> dict[str, str]:
 
 def cmd_fork(args) -> None:
     rapidata = platform.client()
-    print(f"forking {args.source}; the copy takes a few minutes")
+    print(f"forking {args.source}; the copy can take a few minutes")
     benchmark = platform.fork(rapidata, args.source)
     CONFIG.write_text(json.dumps(_config() | {"benchmark": benchmark}, indent=1))
     print(f"your fork: {benchmark} (saved in {CONFIG}); next: msie photos")
@@ -146,7 +150,14 @@ def _print_status(out: Path) -> None:
 
 
 def cmd_status(args) -> None:
-    _print_status(Path(args.out))
+    out = Path(args.out)
+    _print_status(out)
+    submitted = out / "participant.json"
+    if submitted.exists():
+        saved = json.loads(submitted.read_text())
+        print(f"submitted to {saved['benchmark']} as {saved['participant']}; votes and score at {dashboard(saved['benchmark'])}")
+    else:
+        print(f"not submitted yet: msie submit --out {out}")
 
 
 def shown_name(run: dict) -> str:
@@ -173,6 +184,8 @@ def cmd_submit(args) -> None:
     participant = platform.add_model(rapidata, benchmark, name, crops, args.candidate)
     (out / "participant.json").write_text(json.dumps({"benchmark": benchmark, "participant": participant}, indent=1))
     print(f"{name}: {len(crops)} of {total} photos uploaded to {benchmark} as {participant}")
+    if len(crops) < total:
+        print(f"note: its score covers only these {len(crops)} photos")
     if args.no_run:
         print(f"votes not started (--no-run); start them with: msie start --out {out}")
         return
@@ -182,7 +195,7 @@ def cmd_submit(args) -> None:
 def _start(rapidata, benchmark: str, participant: str, responses: int) -> None:
     platform.set_starting_responses(rapidata, benchmark, responses)
     platform.submit(rapidata, participant)
-    print(f"votes started: {responses} responses; see the standings in the Rapidata dashboard")
+    print(f"votes started: {responses} responses; standings at {dashboard(benchmark)}")
 
 
 def cmd_start(args) -> None:
