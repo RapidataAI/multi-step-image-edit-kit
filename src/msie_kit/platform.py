@@ -67,6 +67,19 @@ def add_model(
     return participant.id
 
 
+def set_starting_responses(rapidata, benchmark_id: str, responses: int) -> None:
+    """The size of the starting run of every model submitted from now on, on each leaderboard."""
+    from rapidata.api_client.models.update_leaderboard_endpoint_input import UpdateLeaderboardEndpointInput
+
+    api = _api(rapidata)
+    boards = api.benchmark_api.benchmark_benchmark_id_leaderboards_get(benchmark_id=benchmark_id).items
+    for board in boards:
+        api.leaderboard_api.leaderboard_leaderboard_id_patch(
+            leaderboard_id=board.id,
+            update_leaderboard_endpoint_input=UpdateLeaderboardEndpointInput(responseBudget=responses),
+        )
+
+
 def submit(rapidata, participant_id: str) -> None:
     """Starts the starting run: your model's first votes against the field."""
     from rapidata.api_client.models.submit_participants_endpoint_input import SubmitParticipantsEndpointInput

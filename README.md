@@ -89,6 +89,15 @@ msie submit --out "runs/your-model-high-quality"
 
 Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization. Watch the standings in the [Rapidata dashboard](https://app.rapidata.ai).
 
+For a cheaper first look, start fewer and add more later if the configuration looks promising:
+
+```bash
+msie submit --out "runs/your-model-high-quality" --responses 3000
+msie top-up --out "runs/your-model-high-quality" --responses 10000
+```
+
+Fewer responses give a wider confidence interval on the score.
+
 **Configurations as candidates.** By default every configuration you submit is also matched against the ones you submitted before, which spends votes comparing your configurations with each other. To rank each one only against the public models, submit it as a candidate:
 
 ```bash
@@ -97,7 +106,7 @@ msie submit --out "runs/your-model-high-quality" --candidate
 
 A candidate plays the whole field in its own votes, but configurations you submit later are not matched against it. When you have picked one, `msie promote --out …` adds it to the field, so later submissions play it too (promoting starts no new votes).
 
-`--no-run` uploads without starting the votes (`msie start --out …` starts them later). `msie top-up --out … --responses 10000` adds votes to a submitted configuration.
+`--no-run` uploads without starting the votes (`msie start --out …` starts them later, and takes `--responses` too).
 
 ## License
 

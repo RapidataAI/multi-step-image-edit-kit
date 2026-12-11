@@ -21,6 +21,7 @@ from msie_kit.photos import source_image
 CONFIG = Path(".msie.json")
 PHOTOS = Path("photos.json")
 CACHE = Path("photos")
+STARTING_RESPONSES = 30000
 TOP_UP_RESPONSES = 10000
 
 
@@ -175,14 +176,18 @@ def cmd_submit(args) -> None:
     if args.no_run:
         print(f"votes not started (--no-run); start them with: msie start --out {out}")
         return
+    _start(rapidata, benchmark, participant, args.responses)
+
+
+def _start(rapidata, benchmark: str, participant: str, responses: int) -> None:
+    platform.set_starting_responses(rapidata, benchmark, responses)
     platform.submit(rapidata, participant)
-    print("votes started; see the standings in the Rapidata dashboard")
+    print(f"votes started: {responses} responses; see the standings in the Rapidata dashboard")
 
 
 def cmd_start(args) -> None:
     saved = json.loads((Path(args.out) / "participant.json").read_text())
-    platform.submit(platform.client(), saved["participant"])
-    print("votes started; see the standings in the Rapidata dashboard")
+    _start(platform.client(), saved["benchmark"], saved["participant"], args.responses)
 
 
 def cmd_promote(args) -> None:
@@ -230,10 +235,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--benchmark")
     p.add_argument("--candidate", action="store_true", help="matched only against the models already in the field, never against configurations you submit later")
     p.add_argument("--no-run", action="store_true", help="upload without starting the votes")
+    p.add_argument("--responses", type=int, default=STARTING_RESPONSES, help=f"responses in the starting run (default {STARTING_RESPONSES:,}, what each public model got)")
     p.set_defaults(func=cmd_submit)
 
     p = sub.add_parser("start", help="start the votes of a model uploaded with --no-run")
     p.add_argument("--out", required=True)
+    p.add_argument("--responses", type=int, default=STARTING_RESPONSES, help=f"responses in the starting run (default {STARTING_RESPONSES:,})")
     p.set_defaults(func=cmd_start)
 
     p = sub.add_parser("promote", help="let configurations submitted later be matched against this candidate")
@@ -242,7 +249,7 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("top-up", help="more votes for a submitted model, beyond its starting run")
     p.add_argument("--out", required=True)
-    p.add_argument("--responses", type=int, default=TOP_UP_RESPONSES)
+    p.add_argument("--responses", type=int, default=TOP_UP_RESPONSES, help=f"responses to add (default {TOP_UP_RESPONSES:,})")
     p.set_defaults(func=cmd_top_up)
 
     args = parser.parse_args(argv)
