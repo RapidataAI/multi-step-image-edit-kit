@@ -11,7 +11,6 @@ msie fork        copy the benchmark into your Rapidata organization (once)
 msie photos      download its photos and edits (once)
 msie generate    run your model on every photo, five edits in a row
 msie status      how far a configuration got, and whether it is submitted
-msie cost        what a run of N responses would cost your organization
 msie submit      upload the result and start the votes
 ```
 
@@ -109,13 +108,6 @@ msie submit --out "runs/your-model-high-quality"
 ```
 
 Uploads the face crops of every finished chain (a photo whose chain stopped is left out; the command says how many of the 199 made it) and starts the votes: by default as many responses as each public model got (30,000), billed to your organization per response. A response is one person's vote between your model's face crop and another model's on the same photo; opponents are picked from the field automatically. The score covers only the photos you uploaded, so submit after a full run; for a quick look at a few photos, use `--no-run` and compare the crops yourself. Watch the standings on your fork's page, `https://app.rapidata.ai/mri/benchmarks/<your fork id>` (submit and `msie status` print it).
-
-**Cost.** `msie cost --responses 3000` estimates a run before you start it, at your organization's rate per response (read from your latest run on the fork; before your first run, Rapidata's standard rate). Submit, start and top-up print the same estimate. Quality-check answers are billed too, so a run bills about 17% more responses than it asks for, plus about 100 per run:
-
-```
-$ msie cost --responses 3000
-3,000 responses: about $23.46 (about 3,610 billed responses with quality checks, at $0.0065 each, your organization's rate)
-```
 
 For a cheaper first look, start fewer and add more later if the configuration looks promising:
 
