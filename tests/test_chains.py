@@ -115,3 +115,11 @@ def test_a_run_without_the_check_says_so_in_its_name():
 
     assert shown_name({"name": "Acme", "editCheck": True}) == "Acme"
     assert shown_name({"name": "Acme", "editCheck": False}) == "Acme (no edit check)"
+
+
+def test_an_output_off_the_photos_shape_is_flagged(tmp_path):
+    notes = []
+    model = Model([png((9, 9, 9), size=(100, 100))])
+    make_chain(PHOTO, SOURCE, model, "m", None, tmp_path, log=notes.append)
+    assert [n for n in notes if "stretched" in n] == [notes[0]]
+    assert "step 1" in notes[0] and "3:2" in notes[0]

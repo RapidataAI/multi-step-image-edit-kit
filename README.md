@@ -55,6 +55,8 @@ aspect_ratio = "$aspect_ratio"        # $aspect_ratio, $width, $height are fille
 msie generate --config guidance-5.toml
 ```
 
+**Keep the photo's shape.** The photos are 3:2, 2:3 or 1:1, and your model's output must keep that shape: the face crop is cut on the photo's own shape, so a square answer to a 3:2 photo comes out stretched. Pass the shape with a setting your model understands (`$aspect_ratio`, or `$width` and `$height`); generate warns when an output's shape is off.
+
 The same can go on the command line instead (`--name`, `--model`, `--setting key=value`, `--edit-check`); flags given there win over the file.
 
 `model` can be:

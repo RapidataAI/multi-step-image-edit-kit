@@ -20,6 +20,8 @@ from msie_kit.model import EditModel, EditRequest, Refused, aspect_ratio, edit_s
 from msie_kit.photos import Photo
 
 MAX_TRIES = 3
+# Wider than this, the face crop (cut on the photo's own shape) is visibly stretched.
+SHAPE_TOLERANCE = 0.02
 # A failure that is not a refusal (a timeout, a 5xx, a dropped connection) is sent again this
 # many times, waiting 2, 4, 8… seconds; it never uses a try.
 RETRIES = 5
@@ -166,6 +168,13 @@ def _edit_step(
         if tried["check"] is None or tried["check"]["verdict"] != "not_done":
             step["acceptedTry"] = number
             chain.save()
+            width, height = size_of(chain.image(tried["image"])[0])
+            if abs((width / height) / (photo_size[0] / photo_size[1]) - 1) > SHAPE_TOLERANCE:
+                log(
+                    f"{photo.photo_id} step {step['step']}: your model returned {width}×{height} for a "
+                    f"{aspect_ratio(photo_size)} photo; the face crop will be stretched. Pass the photo's "
+                    "shape to your model ($aspect_ratio, or $width and $height)."
+                )
             return tried
         log(f"{photo.photo_id} step {step['step']} try {number}: check says not done")
     return None
