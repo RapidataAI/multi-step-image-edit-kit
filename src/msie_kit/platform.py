@@ -94,6 +94,21 @@ def promote(rapidata, participant_id: str) -> None:
     _api(rapidata).participant_api.participant_participant_id_promote_post(participant_id=participant_id)
 
 
+def response_rate(rapidata, benchmark_id: str) -> float | None:
+    """Your organization's price per response, from the platform's estimate for your latest run on
+    this fork; None before your first run."""
+    api = _api(rapidata)
+    jobs = rapidata._openapi_service.order.job_api
+    for board in api.benchmark_api.benchmark_benchmark_id_leaderboards_get(benchmark_id=benchmark_id).items:
+        runs = api.leaderboard_api.leaderboard_leaderboard_id_runs_get(
+            leaderboard_id=board.id, sort=["-created_at"], page_size=50
+        ).items
+        for run in runs:
+            if run.job_id:
+                return float(jobs.job_job_id_cost_estimate_get(job_id=run.job_id).cost_per_response)
+    return None
+
+
 def top_up(rapidata, benchmark_id: str, participant_id: str, responses: int) -> str:
     from rapidata.api_client.models.top_up_participants_endpoint_input import TopUpParticipantsEndpointInput
 

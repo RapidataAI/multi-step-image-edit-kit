@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from msie_kit import platform
+from msie_kit import cost, platform
 from msie_kit.adapters import load_model
 from msie_kit.chains import make_chain
 from msie_kit.photos import load as load_photos
@@ -192,7 +192,13 @@ def cmd_submit(args) -> None:
     _start(rapidata, benchmark, participant, args.responses)
 
 
+def _estimate(rapidata, benchmark: str, responses: int) -> str:
+    rate = platform.response_rate(rapidata, benchmark)
+    return cost.describe(responses, rate or cost.STANDARD_RATE, rate is not None)
+
+
 def _start(rapidata, benchmark: str, participant: str, responses: int) -> None:
+    print(_estimate(rapidata, benchmark, responses))
     platform.set_starting_responses(rapidata, benchmark, responses)
     platform.submit(rapidata, participant)
     print(f"votes started: {responses} responses; standings at {dashboard(benchmark)}")
@@ -209,9 +215,15 @@ def cmd_promote(args) -> None:
     print("promoted: configurations submitted from now on are matched against this one too")
 
 
+def cmd_cost(args) -> None:
+    print(_estimate(platform.client(), _benchmark(args), args.responses))
+
+
 def cmd_top_up(args) -> None:
     saved = json.loads((Path(args.out) / "participant.json").read_text())
-    runs = platform.top_up(platform.client(), saved["benchmark"], saved["participant"], args.responses)
+    rapidata = platform.client()
+    print(_estimate(rapidata, saved["benchmark"], args.responses))
+    runs = platform.top_up(rapidata, saved["benchmark"], saved["participant"], args.responses)
     print(f"top-up of {args.responses} responses started: {runs}")
 
 
@@ -259,6 +271,11 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("promote", help="let configurations submitted later be matched against this candidate")
     p.add_argument("--out", required=True)
     p.set_defaults(func=cmd_promote)
+
+    p = sub.add_parser("cost", help="what a run of N responses costs your organization, before you start it")
+    p.add_argument("--responses", type=int, default=STARTING_RESPONSES)
+    p.add_argument("--benchmark")
+    p.set_defaults(func=cmd_cost)
 
     p = sub.add_parser("top-up", help="more votes for a submitted model, beyond its starting run")
     p.add_argument("--out", required=True)
